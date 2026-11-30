@@ -31,10 +31,12 @@ a{color:inherit;text-underline-offset:3px}
 .cover{background:var(--teal);color:var(--ink);border:2px solid var(--edge);border-radius:20px;box-shadow:8px 8px 0 var(--edge);padding:clamp(24px,5vw,52px);display:flex;flex-direction:column;gap:20px;position:relative;overflow:hidden}
 .cover>*{position:relative;z-index:1}
 .ring{position:absolute!important;z-index:0!important;border-radius:50%;border:2px solid rgba(26,20,35,.16)}
-.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:500}
+.eyebrow{font-size:15px;letter-spacing:.04em;font-weight:700}
 h1{font-family:var(--display);font-weight:800;font-size:clamp(36px,6.4vw,68px);line-height:1.02;letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:16ch}
 .lede{font-size:clamp(19px,2.3vw,22px);font-weight:500;max-width:56ch;margin:0}
-.byline{font-family:var(--mono);font-size:14px}
+.byline{font-size:16px;font-weight:600}
+.readit{font-size:17px;font-weight:500;margin:0}
+.readit a,.readend a{font-weight:700;text-decoration-thickness:2px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .stat{background:var(--surface);color:var(--fg);border:2px solid var(--edge);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
 .stat b{font-family:var(--display);font-weight:800;font-size:clamp(24px,3.4vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
@@ -48,15 +50,15 @@ p{margin:0}
 .q{font-family:var(--display);font-weight:700;font-size:clamp(22px,3vw,28px);line-height:1.3;border-left:6px solid var(--teal);padding-left:18px;margin:4px 0}
 .decisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none}
 .dec{background:var(--surface);border:2px solid var(--edge);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 var(--edge)}
-.dec .tag{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--c);border:1.5px solid var(--edge);border-radius:999px;padding:2px 10px;align-self:flex-start}
+.dec .tag{font-size:13px;font-weight:700;color:var(--ink);background:var(--c);border:1.5px solid var(--edge);border-radius:999px;padding:2px 10px;align-self:flex-start}
 .dec p{font-size:16px}
 .notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;border-left:2px dashed var(--edge);margin-left:8px}
 .notes li{position:relative;padding:0 0 26px 28px;display:flex;flex-direction:column;gap:4px}
 .notes li:last-child{padding-bottom:0}
 .notes li::before{content:"";position:absolute;left:-9px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--c);border:2px solid var(--edge)}
-.notes .step{font-family:var(--mono);font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.notes .step{font-family:var(--display);font-size:19px;font-weight:700;color:var(--fg)}
 .notes .learned{font-size:16px;background:var(--surface);border:1.5px solid var(--edge);border-radius:10px;padding:10px 14px;margin-top:6px}
-.notes .learned b{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;margin-right:6px}
+.notes .learned b{font-weight:700;margin-right:6px}
 figure{margin:0;background:var(--surface);border:2px solid var(--edge);border-radius:16px;overflow:hidden;box-shadow:5px 5px 0 var(--edge)}
 figure .img{background:#FFFFFF;padding:12px;overflow-x:auto}
 figure img{min-width:520px;width:100%}
@@ -96,7 +98,7 @@ figcaption b{font-family:var(--display);font-weight:700;font-size:18px}
     <h1>Can a cheap chest X-ray tell you when to see a doctor?</h1>
     <p class="lede">We trained an AI model to spot early signs of lung conditions on low-cost chest X-rays. The goal is a quick, inexpensive triage step for people who face cost and time barriers to care.</p>
     <span class="byline">By Paige Swid and Katherine Jester · Stanford University</span>
-    <a class="btn" href="assets/ai-assisted-care-writeup.pdf" target="_blank" rel="noopener" style="align-self:flex-start">Read the full write-up (PDF) ↗</a>
+    <p class="readit">Want to read the full paper? <a href="assets/ai-assisted-care-writeup.pdf" target="_blank" rel="noopener">Read the write-up here (PDF)</a>.</p>
     <div class="stats">
       <div class="stat"><b>112,120</b><span>X-rays in the NIH dataset we started from</span></div>
       <div class="stat"><b>240</b><span>images we curated for training and testing</span></div>
@@ -121,25 +123,25 @@ figcaption b{font-family:var(--display);font-weight:700;font-size:18px}
   </section>
 
   <section>
-    <h2><i style="background:var(--teal)" aria-hidden="true"></i>Process notes: how we built it</h2>
+    <h2><i style="background:var(--teal)" aria-hidden="true"></i>How we built it</h2>
     <ol class="notes">
-      <li style="--c:var(--coral)"><span class="step">Finding data</span><p>We first tried collecting X-ray images from around the web by hand. The quality was inconsistent, and we kept mixing up 3D CT scans with 2D X-rays.</p><p class="learned"><b>Learned</b>Hand-curating medical images is slow and error-prone. A labeled, reputable dataset is the place to start.</p></li>
+      <li style="--c:var(--coral)"><span class="step">Finding data</span><p>We first tried collecting X-ray images from around the web by hand. The quality was inconsistent, and we kept mixing up 3D CT scans with 2D X-rays.</p><p class="learned"><b>What I learned:</b>Hand-curating medical images is slow and error-prone. A labeled, reputable dataset is the place to start.</p></li>
       <li style="--c:var(--sun)"><span class="step">Choosing a source</span><p>On Kaggle we found the NIH Chest X-Ray Dataset: 112,120 images across 15 unsorted condition labels.</p></li>
-      <li style="--c:var(--teal)"><span class="step">Filtering with Python</span><p>In Google Colab, a tool I was using for the first time, we loaded the dataset's CSV with pandas, examined the columns, and filtered for “No Finding,” “Mass,” and “Nodule.” That gave us 100 training images and 20 test images per class.</p><p class="learned"><b>Learned</b>Working through a huge, messy dataset was the most time-consuming and most educational part of the project.</p></li>
-      <li style="--c:var(--blue)"><span class="step">Training the model</span><p>We split the images into four groups (benign and possibly-malignant, each with a training and a test set) and trained a classifier in Google's Teachable Machine.</p><p class="learned"><b>Learned</b>Teachable Machine runs in the browser and slows down with big classes, so 100 images per class was the practical limit.</p></li>
+      <li style="--c:var(--teal)"><span class="step">Filtering with Python</span><p>In Google Colab, a tool I was using for the first time, we loaded the dataset's CSV with pandas, examined the columns, and filtered for “No Finding,” “Mass,” and “Nodule.” That gave us 100 training images and 20 test images per class.</p><p class="learned"><b>What I learned:</b>Working through a huge, messy dataset was the most time-consuming and most educational part of the project.</p></li>
+      <li style="--c:var(--blue)"><span class="step">Training the model</span><p>We split the images into four groups (benign and possibly-malignant, each with a training and a test set) and trained a classifier in Google's Teachable Machine.</p><p class="learned"><b>What I learned:</b>Teachable Machine runs in the browser and slows down with big classes, so 100 images per class was the practical limit.</p></li>
       <li style="--c:var(--pink)"><span class="step">Tuning</span><p>At 50 epochs the model was underfitting and guessed at about 50%, no better than chance. Raising it to 5,000 epochs brought accuracy to about 78%.</p></li>
     </ol>
   </section>
 
   <section class="wide">
-    <h2><i style="background:var(--blue)" aria-hidden="true"></i>Artifacts</h2>
+    <h2><i style="background:var(--blue)" aria-hidden="true"></i>What we made</h2>
+    <p style="max-width:720px">These are the actual pieces from the project: the code that sorted the data, the image list it produced, and the trained model.</p>
     <div class="figs">
       <figure><div class="img"><img src="assets/lung-filter-code.png" alt="Python code in Google Colab that loads the NIH CSV with pandas and filters Finding Labels for Mass, Nodule and No Finding" loading="lazy"></div><figcaption><b>Filtering the dataset in Python</b><span>The Colab code that cut 112,120 records down to the three labels we needed.</span></figcaption></figure>
       <figure><div class="img"><img src="assets/lung-curated-list.png" alt="A table of image file names with their labels, mostly No Finding with some Nodule and Mass" loading="lazy"></div><figcaption><b>The curated image list</b><span>The first 50 rows of our filtered data, each image matched to its label.</span></figcaption></figure>
       <figure><div class="img"><img src="assets/lung-teachable-machine.png" alt="Two Teachable Machine screens with two trained classes and a test X-ray: one classified with 86% confidence, the other at 50%" loading="lazy"></div><figcaption><b>The trained model in Teachable Machine</b><span>Two test X-rays classified as “Check with doctor”: one at 86% confidence, one at 50%. That spread is why we treat this as a proof of concept.</span></figcaption></figure>
     </div>
     <div class="links">
-      <a class="btn" href="assets/ai-assisted-care-writeup.pdf" target="_blank" rel="noopener">Full write-up (PDF) ↗</a>
       <a class="btn" href="https://colab.research.google.com/drive/1fzshP2BV8dc5ZcSww2J0_C-nm8uAF9ks?usp=sharing" target="_blank" rel="noopener">Colab notebook ↗</a>
       <a class="btn" href="https://teachablemachine.withgoogle.com/models/VG1tejlur/" target="_blank" rel="noopener">Try the model ↗</a>
       <a class="btn" href="https://www.kaggle.com/datasets/nih-chest-xrays/data/" target="_blank" rel="noopener">NIH dataset ↗</a>
@@ -165,6 +167,11 @@ figcaption b{font-family:var(--display);font-weight:700;font-size:18px}
     <h2><i style="background:var(--surface)" aria-hidden="true"></i>How this connects to what I care about</h2>
     <p>I study Design on Stanford's AI + UX track because I want AI to make products feel more human: intuitive, trustworthy and useful to the people who depend on them. This project brought together two areas I'm drawn to, technology and health. It also pushed me to think about who a tool is for, and about the cost and time a person gives up to use it. I learned to work with real data in Python and to be honest about what a model can and can't do.</p>
     <div class="chips"><span class="chip">Python</span><span class="chip">pandas</span><span class="chip">Google Colab</span><span class="chip">Kaggle</span><span class="chip">Teachable Machine</span><span class="chip">Human-centered AI</span></div>
+  </section>
+
+  <section class="readend">
+    <h2>Read the full paper</h2>
+    <p>If you want to read everything, including our full methods, results and discussion, <a href="assets/ai-assisted-care-writeup.pdf" target="_blank" rel="noopener">here is the complete write-up (PDF)</a>.</p>
   </section>
 
   <section>
