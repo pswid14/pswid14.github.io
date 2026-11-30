@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI-Assisted Care · Paige Swid</title>
+<meta name="description" content="CS 337 final project: training an AI model to flag early signs of lung conditions on low-cost chest X-rays.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: teal case-study cover, then a single reading column of sections; figures break out wider. */
+:root{
+  --bg:#F6F5FB; --fg:#1A1423; --muted:#4F4961; --surface:#FFFFFF; --edge:#1A1423; --ink:#1A1423;
+  --teal:#2EC4B6; --coral:#FF6B4A; --sun:#FFC93C; --pink:#FF8FC7; --blue:#6C8CFF;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Figtree",ui-sans-serif,system-ui,sans-serif;
+  --mono:"DM Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#14111C; --fg:#F1EEF7; --muted:#B4ADC4; --surface:#211C2C; --edge:#000000;
+  --teal:#3DD1C3; --coral:#FF7A5C; --sun:#FFD15C; --pink:#FF9DCF; --blue:#7F9BFF; color-scheme:dark}}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:18px;line-height:1.65}
+img{max-width:100%;display:block}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--edge);outline-offset:3px}
+.wrap{max-width:1000px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 96px;display:flex;flex-direction:column;gap:56px}
+.back{font-family:var(--mono);font-size:14px;text-decoration:none;display:inline-flex;gap:8px;align-items:center;border:2px solid var(--edge);background:var(--surface);border-radius:999px;padding:7px 14px;box-shadow:3px 3px 0 var(--edge);align-self:flex-start}
+.back:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
+.cover{background:var(--teal);color:var(--ink);border:2px solid var(--edge);border-radius:20px;box-shadow:8px 8px 0 var(--edge);padding:clamp(24px,5vw,52px);display:flex;flex-direction:column;gap:20px;position:relative;overflow:hidden}
+.cover>*{position:relative;z-index:1}
+.ring{position:absolute!important;z-index:0!important;border-radius:50%;border:2px solid rgba(26,20,35,.16)}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:500}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(36px,6.4vw,68px);line-height:1.02;letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:16ch}
+.lede{font-size:clamp(19px,2.3vw,22px);font-weight:500;max-width:56ch;margin:0}
+.byline{font-family:var(--mono);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{background:var(--surface);color:var(--fg);border:2px solid var(--edge);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.stat b{font-family:var(--display);font-weight:800;font-size:clamp(24px,3.4vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--muted);line-height:1.35}
+section{display:flex;flex-direction:column;gap:16px;max-width:720px}
+section.wide{max-width:none}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+h2 i{width:14px;height:14px;border-radius:50%;border:2px solid var(--edge);flex:none}
+h3{font-family:var(--display);font-weight:700;font-size:21px;margin:0;line-height:1.3}
+p{margin:0}
+.q{font-family:var(--display);font-weight:700;font-size:clamp(22px,3vw,28px);line-height:1.3;border-left:6px solid var(--teal);padding-left:18px;margin:4px 0}
+.decisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none}
+.dec{background:var(--surface);border:2px solid var(--edge);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 var(--edge)}
+.dec .tag{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--c);border:1.5px solid var(--edge);border-radius:999px;padding:2px 10px;align-self:flex-start}
+.dec p{font-size:16px}
+.notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;border-left:2px dashed var(--edge);margin-left:8px}
+.notes li{position:relative;padding:0 0 26px 28px;display:flex;flex-direction:column;gap:4px}
+.notes li:last-child{padding-bottom:0}
+.notes li::before{content:"";position:absolute;left:-9px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--c);border:2px solid var(--edge)}
+.notes .step{font-family:var(--mono);font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.notes .learned{font-size:16px;background:var(--surface);border:1.5px solid var(--edge);border-radius:10px;padding:10px 14px;margin-top:6px}
+.notes .learned b{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;margin-right:6px}
+figure{margin:0;background:var(--surface);border:2px solid var(--edge);border-radius:16px;overflow:hidden;box-shadow:5px 5px 0 var(--edge)}
+figure .img{background:#FFFFFF;padding:12px;overflow-x:auto}
+figure img{min-width:520px;width:100%}
+figcaption{border-top:2px solid var(--edge);padding:14px 18px;font-size:16px;display:flex;flex-direction:column;gap:2px}
+figcaption b{font-family:var(--display);font-weight:700;font-size:18px}
+.figs{display:flex;flex-direction:column;gap:24px}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font-family:var(--mono);font-size:14px;font-weight:500;border:2px solid var(--edge);background:var(--surface);color:var(--fg);padding:8px 16px;border-radius:999px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;box-shadow:3px 3px 0 var(--edge)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--edge)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--mono);font-size:13px;background:var(--surface);border:1.5px solid var(--edge);border-radius:999px;padding:3px 12px}
+.bar{display:flex;flex-direction:column;gap:10px;max-width:560px}
+.bar div{display:grid;grid-template-columns:120px minmax(0,1fr) 56px;gap:12px;align-items:center;font-size:15px}
+.bar .track{height:22px;border:2px solid var(--edge);border-radius:999px;background:var(--surface);overflow:hidden}
+.bar .fill{height:100%;background:var(--c);border-right:2px solid var(--edge)}
+.bar b{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:500}
+.connect{background:var(--pink);color:var(--ink);border:2px solid var(--edge);border-radius:20px;padding:clamp(22px,4vw,40px);box-shadow:6px 6px 0 var(--edge);max-width:none}
+.refs{font-size:15px;color:var(--muted);padding-left:20px;margin:0;display:flex;flex-direction:column;gap:6px}
+.refs a{word-break:break-all}
+@media (max-width:720px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .decisions{grid-template-columns:minmax(0,1fr)}
+  .bar div{grid-template-columns:90px minmax(0,1fr) 48px}
+  .cover{box-shadow:5px 5px 0 var(--edge)}
+}
+@media (prefers-reduced-motion:no-preference){.btn,.back{transition:transform .12s,box-shadow .12s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./#projects">← Back to Paige Swid</a>
+
+  <header class="cover">
+    <span class="ring" aria-hidden="true" style="width:260px;height:260px;right:-60px;top:-90px"></span>
+    <span class="ring" aria-hidden="true" style="width:90px;height:90px;right:150px;top:70px"></span>
+    <span class="eyebrow">CS 337 · AI-Assisted Care · Final project</span>
+    <h1>Can a cheap chest X-ray tell you when to see a doctor?</h1>
+    <p class="lede">We trained an AI model to spot early signs of lung conditions on low-cost chest X-rays. The goal is a quick, inexpensive triage step for people who face cost and time barriers to care.</p>
+    <span class="byline">Paige Swid &amp; Katherine Jester · Stanford University</span>
+    <div class="stats">
+      <div class="stat"><b>112,120</b><span>X-rays in the NIH dataset we started from</span></div>
+      <div class="stat"><b>240</b><span>images we curated for training and testing</span></div>
+      <div class="stat"><b>50 → 5,000</b><span>training epochs between our first and final runs</span></div>
+      <div class="stat"><b>~78%</b><span>accuracy on held-out test images</span></div>
+    </div>
+  </header>
+
+  <section>
+    <h2><i style="background:var(--coral)" aria-hidden="true"></i>Why this problem</h2>
+    <p>The idea started in my Design 1 class, where we studied the consequences of poor design, including the Juul, which was created at the Stanford d.school. Five years after the Juul launched, the CDC counted more than 2,800 hospitalizations from vaping in the U.S. Lung cancer is closely tied to smoking: the CDC links 80–90% of lung cancer deaths to cigarettes. I've also watched smoking come back among people my age, helped along by social media that romanticizes it.</p>
+    <p>With lung cancer, catching it early matters most. But CT scans and specialist visits are expensive and take time, and many people put them off. That led us to one question:</p>
+    <p class="q">“Is there something suspicious enough that this patient should seek more expensive, time-consuming care?”</p>
+  </section>
+
+  <section class="decisions">
+    <h2 style="grid-column:1/-1"><i style="background:var(--sun)" aria-hidden="true"></i>My thinking: the design decisions</h2>
+    <div class="dec" style="--c:var(--sun)"><span class="tag">Decision 1</span><h3>X-rays, not CT scans</h3><p>The chest X-ray is one of the most common and cost-effective imaging exams. A model built on cheap, widely available X-rays matters most to the people who can't easily afford more advanced imaging.</p></div>
+    <div class="dec" style="--c:var(--teal)"><span class="tag">Decision 2</span><h3>Masses and nodules only</h3><p>These are early, actionable signs. We left out conditions like a collapsed lung that clearly need emergency care, because this tool is meant for early triage, not emergencies.</p></div>
+    <div class="dec" style="--c:var(--blue)"><span class="tag">Decision 3</span><h3>Design for time poverty</h3><p>NVIDIA's Kimberly Powell spoke to our class about time poverty and a projected shortage of a million physicians by 2030. People in persistently poor areas face 12.3% higher cancer mortality, so we designed around their constraints.</p></div>
+    <div class="dec" style="--c:var(--pink)"><span class="tag">Decision 4</span><h3>A yes/no the patient can act on</h3><p>We framed the output as two plain choices, “Nothing found, no need for a doctor” or “Something could be wrong, get checked.” A person can act on that directly.</p></div>
+  </section>
+
+  <section>
+    <h2><i style="background:var(--teal)" aria-hidden="true"></i>Field notes: how we built it</h2>
+    <ol class="notes">
+      <li style="--c:var(--coral)"><span class="step">Finding data</span><p>We first tried collecting X-ray images from around the web by hand. The quality was inconsistent, and we kept mixing up 3D CT scans with 2D X-rays.</p><p class="learned"><b>Learned</b>Hand-curating medical images is slow and error-prone. A labeled, reputable dataset is the place to start.</p></li>
+      <li style="--c:var(--sun)"><span class="step">Choosing a source</span><p>On Kaggle we found the NIH Chest X-Ray Dataset: 112,120 images across 15 unsorted condition labels.</p></li>
+      <li style="--c:var(--teal)"><span class="step">Filtering with Python</span><p>In Google Colab, a tool I was using for the first time, we loaded the dataset's CSV with pandas, examined the columns, and filtered for “No Finding,” “Mass,” and “Nodule.” That gave us 100 training images and 20 test images per class.</p><p class="learned"><b>Learned</b>Working through a huge, messy dataset was the most time-consuming and most educational part of the project.</p></li>
+      <li style="--c:var(--blue)"><span class="step">Training the model</span><p>We split the images into four groups (benign and possibly-malignant, each with a training and a test set) and trained a classifier in Google's Teachable Machine.</p><p class="learned"><b>Learned</b>Teachable Machine runs in the browser and slows down with big classes, so 100 images per class was the practical limit.</p></li>
+      <li style="--c:var(--pink)"><span class="step">Tuning</span><p>At 50 epochs the model was underfitting and guessed at about 50%, no better than chance. Raising it to 5,000 epochs brought accuracy to about 78%.</p></li>
+    </ol>
+  </section>
+
+  <section class="wide">
+    <h2><i style="background:var(--blue)" aria-hidden="true"></i>Artifacts</h2>
+    <div class="figs">
+      <figure><div class="img"><img src="assets/lung-filter-code.png" alt="Python code in Google Colab that loads the NIH CSV with pandas and filters Finding Labels for Mass, Nodule and No Finding" loading="lazy"></div><figcaption><b>Filtering the dataset in Python</b><span>The Colab code that cut 112,120 records down to the three labels we needed.</span></figcaption></figure>
+      <figure><div class="img"><img src="assets/lung-curated-list.png" alt="A table of image file names with their labels, mostly No Finding with some Nodule and Mass" loading="lazy"></div><figcaption><b>The curated image list</b><span>The first 50 rows of our filtered data, each image matched to its label.</span></figcaption></figure>
+      <figure><div class="img"><img src="assets/lung-teachable-machine.png" alt="Two Teachable Machine screens with two trained classes and a test X-ray: one classified with 86% confidence, the other at 50%" loading="lazy"></div><figcaption><b>The trained model in Teachable Machine</b><span>Two test X-rays classified as “Check with doctor”: one at 86% confidence, one at 50%. That spread is why we treat this as a proof of concept.</span></figcaption></figure>
+    </div>
+    <div class="links">
+      <a class="btn" href="https://colab.research.google.com/drive/1fzshP2BV8dc5ZcSww2J0_C-nm8uAF9ks?usp=sharing" target="_blank" rel="noopener">Colab notebook ↗</a>
+      <a class="btn" href="https://teachablemachine.withgoogle.com/models/VG1tejlur/" target="_blank" rel="noopener">Try the model ↗</a>
+      <a class="btn" href="https://www.kaggle.com/datasets/nih-chest-xrays/data/" target="_blank" rel="noopener">NIH dataset ↗</a>
+    </div>
+  </section>
+
+  <section>
+    <h2><i style="background:var(--coral)" aria-hidden="true"></i>Results</h2>
+    <div class="bar" role="img" aria-label="Accuracy rose from about 50% at 50 epochs to about 78% at 5,000 epochs">
+      <div><span>50 epochs</span><span class="track"><span class="fill" style="display:block;width:50%;--c:var(--sun)"></span></span><b>~50%</b></div>
+      <div><span>5,000 epochs</span><span class="track"><span class="fill" style="display:block;width:78%;--c:var(--teal)"></span></span><b>~78%</b></div>
+    </div>
+    <p>At 5,000 epochs the model classified about three out of four test images correctly, which shows it learned real patterns. Results were still inconsistent: confidence swung between high and close to chance. That came from the small dataset and the browser-based tool.</p>
+  </section>
+
+  <section>
+    <h2><i style="background:var(--sun)" aria-hidden="true"></i>Potential impact and limits</h2>
+    <p>A tool that swings between high confidence and guessing can't make medical decisions for patients yet. But the model did learn, so the approach could work. Clinics have the data, expertise and GPU hardware to train on thousands of diverse X-rays. A model built that way could give people a fast, inexpensive first answer, and show them when a CT scan or biopsy is worth the cost.</p>
+    <p>The people who would benefit most are the ones facing financial barriers, time poverty and limited access to care, who are also among those most at risk.</p>
+  </section>
+
+  <section class="connect">
+    <h2><i style="background:var(--surface)" aria-hidden="true"></i>How this connects to what I care about</h2>
+    <p>I study Design on Stanford's AI + UX track because I want AI to make products feel more human: intuitive, trustworthy and useful to the people who depend on them. This project brought together two areas I'm drawn to, technology and health. It also pushed me to think about who a tool is for, and about the cost and time a person gives up to use it. I learned to work with real data in Python and to be honest about what a model can and can't do.</p>
+    <div class="chips"><span class="chip">Python</span><span class="chip">pandas</span><span class="chip">Google Colab</span><span class="chip">Kaggle</span><span class="chip">Teachable Machine</span><span class="chip">Human-centered AI</span></div>
+  </section>
+
+  <section>
+    <h2>References</h2>
+    <ol class="refs">
+      <li>Bernacchi, V., et al. (2025). Lung cancer disparities in rural, persistent poverty counties. <a href="https://link.springer.com/article/10.1186/s12889-025-22134-3" target="_blank" rel="noopener">SpringerLink</a></li>
+      <li>Centers for Disease Control and Prevention. (2025). <a href="https://www.cdc.gov/lung-cancer/risk-factors/index.html" target="_blank" rel="noopener">Lung Cancer Risk Factors</a></li>
+      <li>National Institutes of Health. <a href="https://www.kaggle.com/datasets/nih-chest-xrays/data/" target="_blank" rel="noopener">NIH Chest X-Ray Dataset</a> (Version 3)</li>
+      <li>Centers for Disease Control and Prevention. (2020). <a href="https://archive.cdc.gov/www_cdc_gov/tobacco/basic_information/e-cigarettes/severe-lung-disease.html" target="_blank" rel="noopener">Outbreak of Lung Injury Associated with E-Cigarette, or Vaping, Products</a></li>
+      <li>Wang, X., et al. (2017). <a href="https://arxiv.org/abs/1705.02315" target="_blank" rel="noopener">ChestX-ray8: Hospital-scale chest X-ray database and benchmarks</a>. arXiv.</li>
+    </ol>
+  </section>
+
+  <a class="back" href="./#projects">← Back to Paige Swid</a>
+</div>
+</body>
+</html>
