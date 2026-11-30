@@ -95,7 +95,8 @@ figcaption b{font-family:var(--display);font-weight:700;font-size:18px}
     <span class="eyebrow">CS 337 · AI-Assisted Care · Final project</span>
     <h1>Can a cheap chest X-ray tell you when to see a doctor?</h1>
     <p class="lede">We trained an AI model to spot early signs of lung conditions on low-cost chest X-rays. The goal is a quick, inexpensive triage step for people who face cost and time barriers to care.</p>
-    <span class="byline">Paige Swid &amp; Katherine Jester · Stanford University</span>
+    <span class="byline">By Paige Swid and Katherine Jester · Stanford University</span>
+    <a class="btn" href="assets/ai-assisted-care-writeup.pdf" target="_blank" rel="noopener" style="align-self:flex-start">Read the full write-up (PDF) ↗</a>
     <div class="stats">
       <div class="stat"><b>112,120</b><span>X-rays in the NIH dataset we started from</span></div>
       <div class="stat"><b>240</b><span>images we curated for training and testing</span></div>
@@ -120,7 +121,7 @@ figcaption b{font-family:var(--display);font-weight:700;font-size:18px}
   </section>
 
   <section>
-    <h2><i style="background:var(--teal)" aria-hidden="true"></i>Field notes: how we built it</h2>
+    <h2><i style="background:var(--teal)" aria-hidden="true"></i>Process notes: how we built it</h2>
     <ol class="notes">
       <li style="--c:var(--coral)"><span class="step">Finding data</span><p>We first tried collecting X-ray images from around the web by hand. The quality was inconsistent, and we kept mixing up 3D CT scans with 2D X-rays.</p><p class="learned"><b>Learned</b>Hand-curating medical images is slow and error-prone. A labeled, reputable dataset is the place to start.</p></li>
       <li style="--c:var(--sun)"><span class="step">Choosing a source</span><p>On Kaggle we found the NIH Chest X-Ray Dataset: 112,120 images across 15 unsorted condition labels.</p></li>
@@ -138,6 +139,7 @@ figcaption b{font-family:var(--display);font-weight:700;font-size:18px}
       <figure><div class="img"><img src="assets/lung-teachable-machine.png" alt="Two Teachable Machine screens with two trained classes and a test X-ray: one classified with 86% confidence, the other at 50%" loading="lazy"></div><figcaption><b>The trained model in Teachable Machine</b><span>Two test X-rays classified as “Check with doctor”: one at 86% confidence, one at 50%. That spread is why we treat this as a proof of concept.</span></figcaption></figure>
     </div>
     <div class="links">
+      <a class="btn" href="assets/ai-assisted-care-writeup.pdf" target="_blank" rel="noopener">Full write-up (PDF) ↗</a>
       <a class="btn" href="https://colab.research.google.com/drive/1fzshP2BV8dc5ZcSww2J0_C-nm8uAF9ks?usp=sharing" target="_blank" rel="noopener">Colab notebook ↗</a>
       <a class="btn" href="https://teachablemachine.withgoogle.com/models/VG1tejlur/" target="_blank" rel="noopener">Try the model ↗</a>
       <a class="btn" href="https://www.kaggle.com/datasets/nih-chest-xrays/data/" target="_blank" rel="noopener">NIH dataset ↗</a>
